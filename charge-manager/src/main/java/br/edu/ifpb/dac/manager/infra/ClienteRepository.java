@@ -9,6 +9,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class ClienteRepository {
@@ -41,6 +42,41 @@ public class ClienteRepository {
         }
     }
 
+    public Optional<Cliente> buscarPorId(Connection connection, Long id) throws SQLException {
+        String sql = """
+                SELECT id, nome, email, cpf, asaas_customer_id, criado_em
+                FROM clientes
+                WHERE id = ?
+                """;
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setLong(1, id);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(mapRow(rs));
+                }
+                return Optional.empty();
+            }
+        }
+    }
+
+    public void atualizarAsaasCustomerId(Connection connection, Long clienteId, String asaasCustomerId) throws SQLException {
+        String sql = """
+                UPDATE clientes
+                SET asaas_customer_id = ?
+                WHERE id = ?
+                """;
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, asaasCustomerId);
+            stmt.setLong(2, clienteId);
+            int updated = stmt.executeUpdate();
+            if (updated == 0) {
+                throw new SQLException("Cliente nao encontrado para atualizar asaas_customer_id: id=" + clienteId);
+            }
+        }
+    }
+
     public List<Cliente> listarTodos(Connection connection) throws SQLException {
         String sql = """
                 SELECT id, nome, email, cpf, asaas_customer_id, criado_em
@@ -52,16 +88,20 @@ public class ClienteRepository {
         try (PreparedStatement stmt = connection.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {
-                clientes.add(new Cliente(
-                        rs.getLong("id"),
-                        rs.getString("nome"),
-                        rs.getString("email"),
-                        rs.getString("cpf"),
-                        rs.getString("asaas_customer_id"),
-                        rs.getTimestamp("criado_em").toLocalDateTime()
-                ));
+                clientes.add(mapRow(rs));
             }
         }
         return clientes;
+    }
+
+    private Cliente mapRow(ResultSet rs) throws SQLException {
+        return new Cliente(
+                rs.getLong("id"),
+                rs.getString("nome"),
+                rs.getString("email"),
+                rs.getString("cpf"),
+                rs.getString("asaas_customer_id"),
+                rs.getTimestamp("criado_em").toLocalDateTime()
+        );
     }
 }

@@ -41,6 +41,12 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/dac_cobrancas
       DB_USERNAME: dac_user
       DB_PASSWORD: ${DB_PASSWORD}
+      CHARGE_PROXY_SOAP_URL: http://charge-proxy:8082/ws/charge-proxy
+      MAILTRAP_HOST: sandbox.smtp.mailtrap.io
+      MAILTRAP_PORT: "2525"
+      MAILTRAP_USERNAME: ${MAILTRAP_USERNAME}
+      MAILTRAP_PASSWORD: ${MAILTRAP_PASSWORD}
+      MAILTRAP_FROM_EMAIL: noreply@dac-cobrancas.com
     networks:
       - dac-net
     deploy:
