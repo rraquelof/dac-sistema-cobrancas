@@ -10,5 +10,5 @@ WORKDIR /app
 
 COPY --from=build /app/target/charge-proxy.jar app.jar
 
-EXPOSE 8081
+EXPOSE 8081 8082
 ENTRYPOINT ["java", "-jar", "app.jar"]

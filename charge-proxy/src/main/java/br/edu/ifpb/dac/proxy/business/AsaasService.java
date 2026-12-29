@@ -3,6 +3,8 @@ package br.edu.ifpb.dac.proxy.business;
 import br.edu.ifpb.dac.proxy.infra.AsaasClient;
 import br.edu.ifpb.dac.proxy.infra.AsaasDtos;
 import feign.FeignException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -10,6 +12,8 @@ import java.time.LocalDate;
 
 @Service
 public class AsaasService {
+
+    private static final Logger log = LoggerFactory.getLogger(AsaasService.class);
 
     private final AsaasClient asaasClient;
 
@@ -44,8 +48,13 @@ public class AsaasService {
                 pixPayload = qr.payload();
                 pixEncodedImage = qr.encodedImage();
             }
-        } catch (FeignException ignored) {
-            // Se o QR Code ainda nao estiver disponivel, retorna os dados da cobranca mesmo assim
+        } catch (FeignException ex) {
+            log.warn(
+                    "Nao foi possivel obter QR Code Pix para paymentId={}: status={}, detalhe={}",
+                    payment.id(),
+                    ex.status(),
+                    ex.contentUTF8()
+            );
         }
 
         return new AsaasDtos.CobrancaResultado(
