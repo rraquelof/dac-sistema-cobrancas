@@ -20,6 +20,9 @@ services:
     image: dac-charge-proxy:1.0
     ports:
       - "8081:8081"
+    environment:
+      ASAAS_BASE_URL: https://api-sandbox.asaas.com/v3
+      ASAAS_API_KEY: ${ASAAS_API_KEY}
     networks:
       - dac-net
     deploy:
